@@ -1,0 +1,36 @@
+name: Feature request
+description: 建议新的分析方法、模板或工具能力
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 要解决的问题
+      description: 描述真实使用场景和当前的不足。
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议方案
+      description: 说明期望行为、输入和输出。
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 已考虑的其他方案
+    validations:
+      required: false
+
+  - type: textarea
+    id: example
+    attributes:
+      label: 脱敏示例
+      description: 如可能，提供最小化的输入和期望输出。
+    validations:
+      required: false

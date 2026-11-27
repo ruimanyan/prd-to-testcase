@@ -1,0 +1,52 @@
+name: Bug report
+description: 报告 Skill 使用、模板或校验脚本问题
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        先移除敏感信息和真实业务数据，再提交问题。
+
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述
+      description: 实际发生了什么，期望是什么？
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 提供何种 PRD 输入
+        2. 使用什么指令
+        3. 看到什么输出
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望结果
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: 运行环境
+      description: 操作系统、客户端和 Python 版本（如涉及校验脚本）
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 脱敏后的日志或输出
+      render: shell
+    validations:
+      required: false
