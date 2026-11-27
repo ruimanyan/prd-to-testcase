@@ -1,0 +1,71 @@
+{
+  "id": "embedded-firmware-update",
+  "title": "嵌入式设备固件升级",
+  "domain": "embedded",
+  "mode": "rigorous",
+  "prd": "prd.md",
+  "requirements": [
+    "REQ-FW-001",
+    "REQ-FW-002",
+    "REQ-FW-003",
+    "REQ-FW-004",
+    "REQ-FW-005",
+    "REQ-FW-006",
+    "REQ-FW-007",
+    "NFR-FW-001",
+    "NFR-FW-002"
+  ],
+  "must_cover": [
+    {
+      "id": "signature",
+      "requirement_ids": ["REQ-FW-001", "NFR-FW-001"],
+      "all_terms": ["签名"],
+      "any_terms": ["篡改", "无效", "拒绝"]
+    },
+    {
+      "id": "battery-storage",
+      "requirement_ids": ["REQ-FW-002"],
+      "all_terms": ["电量"],
+      "any_terms": ["30%", "存储", "拒绝"]
+    },
+    {
+      "id": "package-integrity",
+      "requirement_ids": ["REQ-FW-003"],
+      "all_terms": ["SHA-256"],
+      "any_terms": ["大小", "校验", "写入"]
+    },
+    {
+      "id": "ab-partition",
+      "requirement_ids": ["REQ-FW-004"],
+      "all_terms": ["A/B"],
+      "any_terms": ["自检", "启动分区"]
+    },
+    {
+      "id": "power-loss",
+      "requirement_ids": ["REQ-FW-005"],
+      "all_terms": ["断电"],
+      "any_terms": ["可运行", "恢复", "分区"]
+    },
+    {
+      "id": "rollback",
+      "requirement_ids": ["REQ-FW-006"],
+      "all_terms": ["回滚"],
+      "any_terms": ["3 次", "看门狗", "上一版本"]
+    },
+    {
+      "id": "downgrade",
+      "requirement_ids": ["REQ-FW-001", "NFR-FW-001"],
+      "all_terms": ["旧版本"],
+      "any_terms": ["拒绝", "保持", "降级"]
+    },
+    {
+      "id": "concurrent-download",
+      "requirement_ids": ["NFR-FW-002"],
+      "all_terms": ["100 台"],
+      "any_terms": ["错误率", "继续", "超时"]
+    }
+  ],
+  "min_cases": 9,
+  "max_cases": 24,
+  "min_recall": 0.9
+}

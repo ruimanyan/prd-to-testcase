@@ -1,0 +1,321 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/prd-to-testcase/analysis.schema.json",
+  "title": "PRD 测试分析中间结构",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "document",
+    "kym",
+    "requirements",
+    "assumptions",
+    "questions",
+    "test_points",
+    "cases"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "document": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "prd_name",
+        "prd_version",
+        "mode",
+        "analysis_date",
+        "input_scope",
+        "unread_materials"
+      ],
+      "properties": {
+        "title": {"type": "string", "minLength": 1},
+        "prd_name": {"type": "string", "minLength": 1},
+        "prd_version": {"type": "string", "minLength": 1},
+        "mode": {"enum": ["quick", "standard", "rigorous"]},
+        "analysis_date": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+        "input_scope": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "unread_materials": {"type": "array", "items": {"type": "string", "minLength": 1}}
+      }
+    },
+    "kym": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "customer",
+        "information",
+        "developer_relations",
+        "test_team",
+        "equipment_tools",
+        "schedule",
+        "test_item",
+        "deliverables"
+      ],
+      "properties": {
+        "customer": {"$ref": "#/$defs/kymEntry"},
+        "information": {"$ref": "#/$defs/kymEntry"},
+        "developer_relations": {"$ref": "#/$defs/kymEntry"},
+        "test_team": {"$ref": "#/$defs/kymEntry"},
+        "equipment_tools": {"$ref": "#/$defs/kymEntry"},
+        "schedule": {"$ref": "#/$defs/kymEntry"},
+        "test_item": {"$ref": "#/$defs/kymEntry"},
+        "deliverables": {"$ref": "#/$defs/kymEntry"}
+      }
+    },
+    "requirements": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "summary",
+          "source",
+          "test_point_ids",
+          "case_ids",
+          "assumption_ids",
+          "question_ids"
+        ],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[A-Z][A-Z0-9]*(?:[-_][A-Z0-9]+)+-\\d{3}$"},
+          "summary": {"type": "string", "minLength": 1},
+          "source": {"type": "string", "minLength": 1},
+          "test_point_ids": {
+            "type": "array",
+            "minItems": 1,
+            "items": {"$ref": "#/$defs/testPointId"}
+          },
+          "case_ids": {
+            "type": "array",
+            "minItems": 1,
+            "items": {"$ref": "#/$defs/caseId"}
+          },
+          "assumption_ids": {
+            "type": "array",
+            "items": {"$ref": "#/$defs/assumptionId"}
+          },
+          "question_ids": {
+            "type": "array",
+            "items": {"$ref": "#/$defs/questionId"}
+          }
+        }
+      }
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "statement",
+          "status",
+          "owner",
+          "impact_requirement_ids",
+          "impact_test_point_ids",
+          "impact_case_ids"
+        ],
+        "properties": {
+          "id": {"$ref": "#/$defs/assumptionId"},
+          "statement": {"type": "string", "minLength": 1},
+          "status": {"enum": ["open", "confirmed", "rejected"]},
+          "owner": {"type": "string", "minLength": 1},
+          "impact_requirement_ids": {
+            "type": "array",
+            "items": {"type": "string", "pattern": "^[A-Z][A-Z0-9]*(?:[-_][A-Z0-9]+)+-\\d{3}$"}
+          },
+          "impact_test_point_ids": {
+            "type": "array",
+            "items": {"$ref": "#/$defs/testPointId"}
+          },
+          "impact_case_ids": {
+            "type": "array",
+            "items": {"$ref": "#/$defs/caseId"}
+          }
+        }
+      }
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "question",
+          "status",
+          "owner",
+          "impact_requirement_ids",
+          "impact_test_point_ids",
+          "impact_case_ids"
+        ],
+        "properties": {
+          "id": {"$ref": "#/$defs/questionId"},
+          "question": {"type": "string", "minLength": 1},
+          "status": {"enum": ["open", "resolved"]},
+          "owner": {"type": "string", "minLength": 1},
+          "impact_requirement_ids": {
+            "type": "array",
+            "items": {"type": "string", "pattern": "^[A-Z][A-Z0-9]*(?:[-_][A-Z0-9]+)+-\\d{3}$"}
+          },
+          "impact_test_point_ids": {
+            "type": "array",
+            "items": {"$ref": "#/$defs/testPointId"}
+          },
+          "impact_case_ids": {
+            "type": "array",
+            "items": {"$ref": "#/$defs/caseId"}
+          }
+        }
+      }
+    },
+    "test_points": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "type",
+          "module",
+          "name",
+          "model",
+          "requirement_ids",
+          "case_ids",
+          "rationale",
+          "risk",
+          "assumption_ids",
+          "question_ids"
+        ],
+        "properties": {
+          "id": {"$ref": "#/$defs/testPointId"},
+          "type": {"enum": ["M", "F", "Q"]},
+          "module": {"type": "string", "minLength": 1},
+          "name": {"type": "string", "minLength": 1},
+          "model": {
+            "enum": ["流程", "参数", "数据", "组合", "状态", "功能交互", "质量属性"]
+          },
+          "requirement_ids": {
+            "type": "array",
+            "minItems": 1,
+            "items": {"type": "string", "pattern": "^[A-Z][A-Z0-9]*(?:[-_][A-Z0-9]+)+-\\d{3}$"}
+          },
+          "case_ids": {
+            "type": "array",
+            "minItems": 1,
+            "items": {"$ref": "#/$defs/caseId"}
+          },
+          "rationale": {"type": "string", "minLength": 1},
+          "risk": {"type": "string", "minLength": 1},
+          "assumption_ids": {
+            "type": "array",
+            "items": {"$ref": "#/$defs/assumptionId"}
+          },
+          "question_ids": {
+            "type": "array",
+            "items": {"$ref": "#/$defs/questionId"}
+          },
+          "interaction_object": {"type": "string"},
+          "interaction_type": {"type": "string"},
+          "focus": {"type": "string"},
+          "quality_attributes": {
+            "type": "array",
+            "items": {"type": "string", "minLength": 1}
+          },
+          "quality_direction": {"type": "string"}
+        }
+      }
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "module",
+          "test_type",
+          "model",
+          "test_point_ids",
+          "requirement_ids",
+          "title",
+          "priority",
+          "case_type",
+          "preconditions",
+          "steps",
+          "test_data",
+          "expected",
+          "assumption_ids",
+          "question_ids"
+        ],
+        "properties": {
+          "id": {"$ref": "#/$defs/caseId"},
+          "module": {"type": "string", "minLength": 1},
+          "test_type": {"enum": ["M", "F", "Q"]},
+          "model": {"type": "string", "minLength": 1},
+          "test_point_ids": {
+            "type": "array",
+            "minItems": 1,
+            "items": {"$ref": "#/$defs/testPointId"}
+          },
+          "requirement_ids": {
+            "type": "array",
+            "minItems": 1,
+            "items": {"type": "string", "pattern": "^[A-Z][A-Z0-9]*(?:[-_][A-Z0-9]+)+-\\d{3}$"}
+          },
+          "title": {"type": "string", "minLength": 1},
+          "priority": {"enum": ["P0", "P1", "P2", "P3"]},
+          "case_type": {"type": "string", "minLength": 1},
+          "preconditions": {"type": "string", "minLength": 1},
+          "steps": {
+            "type": "array",
+            "minItems": 1,
+            "items": {"type": "string", "minLength": 1}
+          },
+          "test_data": {"type": "string", "minLength": 1},
+          "expected": {"type": "string", "minLength": 1},
+          "assumption_ids": {
+            "type": "array",
+            "items": {"$ref": "#/$defs/assumptionId"}
+          },
+          "question_ids": {
+            "type": "array",
+            "items": {"$ref": "#/$defs/questionId"}
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "kymEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["known", "gap"],
+      "properties": {
+        "known": {"type": "string"},
+        "gap": {"type": "string"}
+      }
+    },
+    "testPointId": {
+      "type": "string",
+      "pattern": "^TP-[A-Z0-9]+(?:[-_][A-Z0-9]+)*-\\d{3}$"
+    },
+    "caseId": {
+      "type": "string",
+      "pattern": "^TC-[A-Z0-9]+(?:[-_][A-Z0-9]+)*-\\d{3}$"
+    },
+    "assumptionId": {
+      "type": "string",
+      "pattern": "^ASM-\\d{3}$"
+    },
+    "questionId": {
+      "type": "string",
+      "pattern": "^Q-\\d{3}$"
+    }
+  }
+}

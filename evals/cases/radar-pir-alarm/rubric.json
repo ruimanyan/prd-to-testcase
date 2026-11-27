@@ -1,0 +1,91 @@
+{
+  "id": "radar-pir-alarm",
+  "title": "雷达与 PIR 人体检测报警器",
+  "domain": "embedded",
+  "mode": "rigorous",
+  "prd": "prd.md",
+  "requirements": [
+    "REQ-RADAR-001",
+    "REQ-RADAR-002",
+    "REQ-RADAR-003",
+    "REQ-RADAR-004",
+    "REQ-RADAR-005",
+    "REQ-RADAR-006",
+    "REQ-RADAR-007",
+    "REQ-RADAR-008",
+    "REQ-RADAR-009",
+    "NFR-RADAR-001",
+    "NFR-RADAR-002"
+  ],
+  "must_cover": [
+    {
+      "id": "sensor-timing",
+      "requirement_ids": ["REQ-RADAR-001"],
+      "all_terms": ["50 ms"],
+      "any_terms": ["PIR", "雷达", "时间差"]
+    },
+    {
+      "id": "pir-warmup",
+      "requirement_ids": ["REQ-RADAR-002"],
+      "all_terms": ["30 秒"],
+      "any_terms": ["预热", "2 个样本"]
+    },
+    {
+      "id": "radar-range",
+      "requirement_ids": ["REQ-RADAR-003"],
+      "all_terms": ["0.3 m"],
+      "any_terms": ["8 m", "0.2 m/s", "无效帧"]
+    },
+    {
+      "id": "dual-sensor-fusion",
+      "requirement_ids": ["REQ-RADAR-004"],
+      "all_terms": ["2 秒"],
+      "any_terms": ["PIR", "雷达", "单一传感器", "报警"]
+    },
+    {
+      "id": "mode-config",
+      "requirement_ids": ["REQ-RADAR-005"],
+      "all_terms": ["CRC"],
+      "any_terms": ["日间", "夜间", "默认值"]
+    },
+    {
+      "id": "tamper",
+      "requirement_ids": ["REQ-RADAR-006"],
+      "all_terms": ["60 秒"],
+      "any_terms": ["防拆", "雷达", "PIR", "故障"]
+    },
+    {
+      "id": "cooldown",
+      "requirement_ids": ["REQ-RADAR-007"],
+      "all_terms": ["30 秒"],
+      "any_terms": ["冷却", "警笛", "记录"]
+    },
+    {
+      "id": "stale-data",
+      "requirement_ids": ["REQ-RADAR-008"],
+      "all_terms": ["时间戳"],
+      "any_terms": ["乱序", "溢出", "丢弃"]
+    },
+    {
+      "id": "restart-reset",
+      "requirement_ids": ["REQ-RADAR-009"],
+      "all_terms": ["复位"],
+      "any_terms": ["预热", "清空", "旧事件"]
+    },
+    {
+      "id": "resource-limit",
+      "requirement_ids": ["NFR-RADAR-001"],
+      "all_terms": ["RAM"],
+      "any_terms": ["6 KB", "Flash", "32 KB"]
+    },
+    {
+      "id": "recognition-metrics",
+      "requirement_ids": ["NFR-RADAR-002"],
+      "all_terms": ["10,000"],
+      "any_terms": ["99%", "误报率", "95 分位"]
+    }
+  ],
+  "min_cases": 11,
+  "max_cases": 28,
+  "min_recall": 0.95
+}

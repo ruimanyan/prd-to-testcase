@@ -8,8 +8,16 @@ import sys
 from pathlib import Path
 
 try:
+    from check_analysis import analyze_files
+    from check_evals import validate_eval_set
+    from check_prd import review_prd
+    from check_structured import validate_structured_file
     from check_testcases import validate_files
 except ImportError:  # pragma: no cover - used when imported as a package
+    from scripts.check_analysis import analyze_files
+    from scripts.check_evals import validate_eval_set
+    from scripts.check_prd import review_prd
+    from scripts.check_structured import validate_structured_file
     from scripts.check_testcases import validate_files
 
 
@@ -22,12 +30,26 @@ REQUIRED_FILES = (
     "SECURITY.md",
     "CHANGELOG.md",
     "references/checklist.md",
+    "references/analysis-modes.md",
+    "references/analysis-json.md",
+    "references/requirement-quality.md",
+    "references/embedded-test-analysis.md",
     "references/mfq-ppdcs.md",
     "references/output-format.md",
     "references/rtm-template.md",
+    "references/interaction-matrix.md",
+    "references/quality-matrix.md",
     "references/testcase-template.md",
     "examples/sample-prd.md",
     "examples/expected-testcases.md",
+    "examples/structured-analysis.json",
+    "evals/README.md",
+    "schemas/analysis.schema.json",
+    "scripts/check_analysis.py",
+    "scripts/check_evals.py",
+    "scripts/check_prd.py",
+    "scripts/check_structured.py",
+    "scripts/render_analysis.py",
     "scripts/check_testcases.py",
     ".github/workflows/validate.yml",
 )
@@ -119,6 +141,17 @@ def main() -> int:
     errors.extend(validate_relative_links())
     errors.extend(validate_placeholders())
     errors.extend(validate_files([ROOT / "examples" / "expected-testcases.md"]))
+    analysis_report = analyze_files([ROOT / "examples" / "expected-testcases.md"])
+    errors.extend(analysis_report.errors)
+    errors.extend(validate_eval_set(ROOT / "evals" / "cases"))
+    structured_report = validate_structured_file(
+        ROOT / "examples" / "structured-analysis.json"
+    )
+    errors.extend(structured_report.errors)
+    prd_review = review_prd(
+        ROOT / "evals" / "cases" / "radar-pir-alarm" / "prd.md"
+    )
+    errors.extend(prd_review.warnings)
 
     if errors:
         for error in errors:

@@ -1,0 +1,70 @@
+{
+  "id": "power-loss-recovery",
+  "title": "低功耗控制器的电源与复位恢复",
+  "domain": "embedded",
+  "mode": "rigorous",
+  "prd": "prd.md",
+  "requirements": [
+    "REQ-POWER-001",
+    "REQ-POWER-002",
+    "REQ-POWER-003",
+    "REQ-POWER-004",
+    "REQ-POWER-005",
+    "REQ-POWER-006",
+    "REQ-POWER-007",
+    "NFR-POWER-001"
+  ],
+  "must_cover": [
+    {
+      "id": "sleep-current",
+      "requirement_ids": ["REQ-POWER-001"],
+      "all_terms": ["5 mA"],
+      "any_terms": ["休眠", "25°C", "12 V"]
+    },
+    {
+      "id": "wake-sources",
+      "requirement_ids": ["REQ-POWER-002"],
+      "all_terms": ["500 ms"],
+      "any_terms": ["按钮", "CAN", "唤醒"]
+    },
+    {
+      "id": "low-voltage-safe",
+      "requirement_ids": ["REQ-POWER-003"],
+      "all_terms": ["10.8 V"],
+      "any_terms": ["2 秒", "执行器", "保存"]
+    },
+    {
+      "id": "brownout",
+      "requirement_ids": ["REQ-POWER-004"],
+      "all_terms": ["2.9 V"],
+      "any_terms": ["Brown-out", "配置", "执行器"]
+    },
+    {
+      "id": "flash-write-power-loss",
+      "requirement_ids": ["REQ-POWER-005"],
+      "all_terms": ["Flash"],
+      "any_terms": ["掉电", "上一版", "默认值"]
+    },
+    {
+      "id": "watchdog",
+      "requirement_ids": ["REQ-POWER-006"],
+      "all_terms": ["看门狗"],
+      "any_terms": ["2 秒", "复位源", "主任务"]
+    },
+    {
+      "id": "reset-loop",
+      "requirement_ids": ["REQ-POWER-007"],
+      "all_terms": ["100 次"],
+      "any_terms": ["复位", "记录", "安全断开"]
+    },
+    {
+      "id": "long-run",
+      "requirement_ids": ["NFR-POWER-001"],
+      "all_terms": ["72 小时"],
+      "any_terms": ["复位", "配置", "输出状态"]
+    }
+  ],
+  "min_cases": 9,
+  "max_cases": 24,
+  "min_recall": 0.9
+}

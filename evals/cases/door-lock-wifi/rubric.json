@@ -1,0 +1,91 @@
+{
+  "id": "door-lock-wifi",
+  "title": "智能门锁 WiFi 通信模块",
+  "domain": "embedded",
+  "mode": "rigorous",
+  "prd": "prd.md",
+  "requirements": [
+    "REQ-WIFI-001",
+    "REQ-WIFI-002",
+    "REQ-WIFI-003",
+    "REQ-WIFI-004",
+    "REQ-WIFI-005",
+    "REQ-WIFI-006",
+    "REQ-WIFI-007",
+    "REQ-WIFI-008",
+    "REQ-WIFI-009",
+    "NFR-WIFI-001",
+    "NFR-WIFI-002"
+  ],
+  "must_cover": [
+    {
+      "id": "provisioning-timeout",
+      "requirement_ids": ["REQ-WIFI-001"],
+      "all_terms": ["5 分钟"],
+      "any_terms": ["配网", "客户端", "WPA"]
+    },
+    {
+      "id": "credential-protection",
+      "requirement_ids": ["REQ-WIFI-002"],
+      "all_terms": ["密码"],
+      "any_terms": ["日志", "调试串口", "加密"]
+    },
+    {
+      "id": "reconnect-backoff",
+      "requirement_ids": ["REQ-WIFI-003"],
+      "all_terms": ["30 秒"],
+      "any_terms": ["退避", "重连", "路由器重启"]
+    },
+    {
+      "id": "replay-reject",
+      "requirement_ids": ["REQ-WIFI-004"],
+      "all_terms": ["nonce"],
+      "any_terms": ["重放", "时间戳", "拒绝"]
+    },
+    {
+      "id": "physical-state-confirmation",
+      "requirement_ids": ["REQ-WIFI-005"],
+      "all_terms": ["状态传感器"],
+      "any_terms": ["3 秒", "结果未知", "开锁"]
+    },
+    {
+      "id": "offline-fail-safe",
+      "requirement_ids": ["REQ-WIFI-006"],
+      "all_terms": ["离线"],
+      "any_terms": ["缓存", "10 秒", "本地"]
+    },
+    {
+      "id": "network-loss-state",
+      "requirement_ids": ["REQ-WIFI-007"],
+      "all_terms": ["5 秒"],
+      "any_terms": ["离线", "同步", "锁状态"]
+    },
+    {
+      "id": "command-priority",
+      "requirement_ids": ["REQ-WIFI-008"],
+      "all_terms": ["并发"],
+      "any_terms": ["反锁", "上锁", "request_id"]
+    },
+    {
+      "id": "audit-secret",
+      "requirement_ids": ["REQ-WIFI-009"],
+      "all_terms": ["日志"],
+      "any_terms": ["令牌", "密码", "request_id"]
+    },
+    {
+      "id": "response-time",
+      "requirement_ids": ["NFR-WIFI-001"],
+      "all_terms": ["2 秒"],
+      "any_terms": ["95 分位", "响应时间"]
+    },
+    {
+      "id": "restart-security",
+      "requirement_ids": ["NFR-WIFI-002"],
+      "all_terms": ["100 次"],
+      "any_terms": ["重放", "误开锁", "永久离线"]
+    }
+  ],
+  "min_cases": 11,
+  "max_cases": 28,
+  "min_recall": 0.95
+}

@@ -26,5 +26,19 @@ jobs:
       - name: Validate repository
         run: python scripts/validate_repo.py
 
+      - name: Validate evaluation corpus
+        run: python scripts/check_evals.py
+
+      - name: Validate structured analysis
+        run: python scripts/check_structured.py --strict examples/structured-analysis.json
+
+      - name: Review PRD testability signals
+        run: python scripts/check_prd.py evals/cases/radar-pir-alarm/prd.md
+
+      - name: Render and validate structured analysis
+        run: |
+          python scripts/render_analysis.py examples/structured-analysis.json --output /tmp/structured-analysis.md
+          python scripts/check_analysis.py --strict /tmp/structured-analysis.md
+
       - name: Run unit tests
         run: python -m unittest discover -s tests -v

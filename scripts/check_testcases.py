@@ -67,7 +67,9 @@ def _is_separator_row(line: str) -> bool:
     return bool(cells) and all(SEPARATOR_PATTERN.fullmatch(cell) for cell in cells)
 
 
-def _iter_markdown_tables(text: str) -> Iterator[tuple[int, list[str], list[tuple[int, list[str]]]]]:
+def iter_markdown_tables(
+    text: str,
+) -> Iterator[tuple[int, list[str], list[tuple[int, list[str]]]]]:
     lines = text.splitlines()
     in_fence = False
     index = 0
@@ -108,7 +110,7 @@ def _iter_markdown_files(paths: Iterable[Path]) -> Iterator[Path]:
                 yield candidate
 
 
-def validate_files(paths: Iterable[Path]) -> list[str]:
+def validate_files(paths: Iterable[Path], *, print_summary: bool = True) -> list[str]:
     """Return validation errors for one or more Markdown files or directories."""
 
     requested = list(paths)
@@ -132,7 +134,7 @@ def validate_files(paths: Iterable[Path]) -> list[str]:
 
         case_rows: list[CaseRow] = []
         found_required_table = False
-        for header_line, headers, raw_rows in _iter_markdown_tables(text):
+        for header_line, headers, raw_rows in iter_markdown_tables(text):
             header_set = set(headers)
             required_hits = len(set(REQUIRED_HEADERS) & header_set)
             if "用例编号" not in header_set or required_hits < 6:
@@ -181,7 +183,7 @@ def validate_files(paths: Iterable[Path]) -> list[str]:
             seen_ids[case_id] = row
 
     checked_files = sum(1 for _, cases in rows_by_file if cases)
-    if not errors:
+    if not errors and print_summary:
         print(f"已校验 {len(all_cases)} 条用例，来自 {checked_files} 个文件。")
     return errors
 

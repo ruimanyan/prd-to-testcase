@@ -24,8 +24,12 @@
 
 ```text
 python scripts/validate_repo.py
+python scripts/check_evals.py
+python scripts/check_prd.py evals/cases/radar-pir-alarm/prd.md --json
 python -m unittest discover -s tests -v
 ```
+
+修改 Skill 工作流、F/Q 建模模板或输出约束后，应至少使用 `standard` 模式重新生成相关评测案例，并用 `check_evals.py --submissions` 检查关键风险召回。
 
 如果修改了用例格式，请同时更新：
 

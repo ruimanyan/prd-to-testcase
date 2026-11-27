@@ -1,0 +1,173 @@
+{
+  "schema_version": "1.0",
+  "document": {
+    "title": "温度采集与报警：结构化分析示例",
+    "prd_name": "工业温度采集与报警设备",
+    "prd_version": "示例 v1.0",
+    "mode": "rigorous",
+    "analysis_date": "2026-11-28",
+    "input_scope": [
+      "采样周期与滤波",
+      "高温报警判定"
+    ],
+    "unread_materials": [
+      "硬件原理图和 ADC 校准表"
+    ]
+  },
+  "kym": {
+    "customer": {
+      "known": "工业环境温度监测与加热控制",
+      "gap": "未提供现场温度变化特征"
+    },
+    "information": {
+      "known": "已明确采样周期、滤波和报警去抖规则",
+      "gap": "缺少 ADC 换算公式"
+    },
+    "developer_relations": {
+      "known": "",
+      "gap": "待补充开发自测版本"
+    },
+    "test_team": {
+      "known": "",
+      "gap": "待补充硬件测试人员"
+    },
+    "equipment_tools": {
+      "known": "需要可调温度源、逻辑分析仪和可注入传感器故障的夹具",
+      "gap": "夹具可用性待确认"
+    },
+    "schedule": {
+      "known": "",
+      "gap": "待补充"
+    },
+    "test_item": {
+      "known": "采样周期、滤波和报警状态机",
+      "gap": "本示例不覆盖 Flash 掉电与资源上限"
+    },
+    "deliverables": {
+      "known": "结构化 JSON 和 Markdown 用例",
+      "gap": "无"
+    }
+  },
+  "requirements": [
+    {
+      "id": "REQ-SENSOR-001",
+      "summary": "每 100 ms 采样并对最近 5 个有效样本取中值",
+      "source": "1. 采样与量程",
+      "test_point_ids": ["TP-SENSOR-001"],
+      "case_ids": ["TC-SENSOR-001"],
+      "assumption_ids": [],
+      "question_ids": ["Q-001"]
+    },
+    {
+      "id": "REQ-SENSOR-003",
+      "summary": "连续 3 个滤波值达到阈值后 300 ms 内报警并断开加热",
+      "source": "2. 报警与配置",
+      "test_point_ids": ["TP-SENSOR-003"],
+      "case_ids": ["TC-SENSOR-003"],
+      "assumption_ids": ["ASM-001"],
+      "question_ids": ["Q-001"]
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "ASM-001",
+      "statement": "报警响应时间从第 3 个合格滤波值产生时开始计算",
+      "status": "open",
+      "owner": "固件与产品负责人",
+      "impact_requirement_ids": ["REQ-SENSOR-003"],
+      "impact_test_point_ids": ["TP-SENSOR-003"],
+      "impact_case_ids": ["TC-SENSOR-003"]
+    }
+  ],
+  "questions": [
+    {
+      "id": "Q-001",
+      "question": "采样周期和报警响应时间由哪个硬件定时器测量？",
+      "status": "open",
+      "owner": "固件负责人",
+      "impact_requirement_ids": [
+        "REQ-SENSOR-001",
+        "REQ-SENSOR-003"
+      ],
+      "impact_test_point_ids": [
+        "TP-SENSOR-001",
+        "TP-SENSOR-003"
+      ],
+      "impact_case_ids": [
+        "TC-SENSOR-001",
+        "TC-SENSOR-003"
+      ]
+    }
+  ],
+  "test_points": [
+    {
+      "id": "TP-SENSOR-001",
+      "type": "M",
+      "module": "传感器采集",
+      "name": "周期采样与中值滤波",
+      "model": "数据",
+      "requirement_ids": ["REQ-SENSOR-001"],
+      "case_ids": ["TC-SENSOR-001"],
+      "rationale": "采样周期和滤波窗口决定样本时间与输出稳定性",
+      "risk": "周期偏差或窗口错误导致丢样和错误温度",
+      "assumption_ids": [],
+      "question_ids": ["Q-001"]
+    },
+    {
+      "id": "TP-SENSOR-003",
+      "type": "M",
+      "module": "报警",
+      "name": "高温报警去抖与输出联锁",
+      "model": "状态",
+      "requirement_ids": ["REQ-SENSOR-003"],
+      "case_ids": ["TC-SENSOR-003"],
+      "rationale": "报警由连续样本触发状态转换，并需在时限内关闭加热",
+      "risk": "误报警、漏报警或加热未及时断开",
+      "assumption_ids": ["ASM-001"],
+      "question_ids": ["Q-001"]
+    }
+  ],
+  "cases": [
+    {
+      "id": "TC-SENSOR-001",
+      "module": "传感器采集",
+      "test_type": "M",
+      "model": "数据",
+      "test_point_ids": ["TP-SENSOR-001"],
+      "requirement_ids": ["REQ-SENSOR-001"],
+      "title": "采样周期偏差在允许范围内",
+      "priority": "P1",
+      "case_type": "边界",
+      "preconditions": "设备上电，ADC 输入稳定，逻辑分析仪已连接采样触发点",
+      "steps": [
+        "连续采集 10,000 个采样触发时间戳",
+        "计算每个周期相对 100 ms 的偏差"
+      ],
+      "test_data": "温度：25°C；采样周期：100 ms；允许偏差：±10 ms",
+      "expected": "所有采样周期位于 90 ms～110 ms，且滤波结果使用最近 5 个有效样本",
+      "assumption_ids": [],
+      "question_ids": ["Q-001"]
+    },
+    {
+      "id": "TC-SENSOR-003",
+      "module": "报警",
+      "test_type": "M",
+      "model": "状态",
+      "test_point_ids": ["TP-SENSOR-003"],
+      "requirement_ids": ["REQ-SENSOR-003"],
+      "title": "连续三个超阈值样本触发报警并断开加热",
+      "priority": "P0",
+      "case_type": "边界",
+      "preconditions": "阈值设置为 80°C，加热输出已启用，设备未处于报警状态",
+      "steps": [
+        "使滤波温度连续 2 个样本达到 80°C",
+        "使第 3 个滤波样本达到 80°C",
+        "测量报警和加热断开时间"
+      ],
+      "test_data": "阈值：80°C；样本：80°C、85°C、90°C",
+      "expected": "第 3 个样本后 300 ms 内进入报警状态，加热输出断开且没有重复报警",
+      "assumption_ids": ["ASM-001"],
+      "question_ids": ["Q-001"]
+    }
+  ]
+}

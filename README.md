@@ -1,6 +1,6 @@
-# PRD 转测试用例
+# 嵌入式 PRD 转测试用例
 
-一个面向前端、后端和嵌入式系统的 PRD 测试分析 Skill。它不只把需求改写成步骤，而是先完成测试分析，再完成测试设计，产出一组可评审、可追踪、可执行的测试用例。
+一个主要面向嵌入式行业的 PRD 测试分析 Skill。它不只把需求改写成步骤，而是先完成测试分析，再完成测试设计，覆盖固件、启动链、传感器、通信总线、RTOS 并发、电源复位、资源约束、故障恢复和安全启动。
 
 本项目基于 **MFQ-PPDCS** 方法论：
 
@@ -26,6 +26,16 @@ PRD
   └─ 质量门禁与覆盖说明
 ```
 
+## 分析模式
+
+| 模式 | 适用场景 | 主要约束 |
+|------|---------|---------|
+| `quick` | 快速需求评审 | 保留 RTM、可判定主例和关键风险，明确未覆盖范围 |
+| `standard` | 默认 | 覆盖适用的 M/F/Q、边界、异常和主要交互 |
+| `rigorous` | 资金、权限、安全、核心或嵌入式系统 | 正式模型、并发/故障恢复、指标审计和严格校验 |
+
+完整选择和升级规则见 [分析模式说明](references/analysis-modes.md)。
+
 ## 项目内容
 
 | 路径 | 用途 |
@@ -33,12 +43,25 @@ PRD
 | `SKILL.md` | Skill 入口，定义触发时机、执行流程和输出约束 |
 | `references/mfq-ppdcs.md` | 方法论速查 |
 | `references/output-format.md` | 推荐的完整输出结构 |
+| `references/analysis-modes.md` | quick / standard / rigorous 模式及升级规则 |
+| `references/analysis-json.md` | 结构化分析 JSON 的数据流、字段和命令 |
+| `references/requirement-quality.md` | PRD 八项可测性检查及 ASM/Q 假设管理 |
+| `references/embedded-test-analysis.md` | 嵌入式固件、总线、时序、电源和故障专项检查 |
 | `references/testcase-template.md` | 用例字段和 Markdown 模板 |
 | `references/rtm-template.md` | 需求追踪矩阵模板 |
+| `references/interaction-matrix.md` | F 功能交互矩阵与交互点登记模板 |
+| `references/quality-matrix.md` | Q 质量属性和指标登记模板 |
 | `references/checklist.md` | 交付前的质量检查清单 |
 | `examples/` | 从示例 PRD 到测试用例的完整演示 |
+| `evals/` | 嵌入式 Skill 行为评测 PRD 与关键风险评分规则 |
+| `scripts/check_analysis.py` | 检查 RTM、测试点和用例之间的交叉覆盖 |
+| `scripts/check_evals.py` | 校验评测集或给生成结果按关键风险召回率评分 |
+| `scripts/check_prd.py` | 检出需求并启发式审查八项可测性信号 |
+| `scripts/check_structured.py` | 校验结构化分析 JSON 的双向引用和开放假设 |
+| `scripts/render_analysis.py` | 把结构化 JSON 渲染成可评审 Markdown |
 | `scripts/check_testcases.py` | 用例 Markdown 结构与基础质量校验 |
 | `scripts/validate_repo.py` | 仓库文件、Skill 元数据、链接和示例质量校验 |
+| `schemas/analysis.schema.json` | 结构化分析 JSON Schema |
 
 ## 安装
 
@@ -70,7 +93,7 @@ PRD
 提供 PRD 文件、粘贴需求正文，或给出明确的需求章节，然后提出任务。例如：
 
 ```text
-请使用 prd-to-testcase 分析 @login-prd.md，
+请使用 prd-to-testcase 分析 @evals/cases/radar-pir-alarm/prd.md，
 生成 Markdown 测试用例，并输出 RTM、M/F/Q 覆盖小结和待确认问题。
 ```
 
@@ -83,8 +106,9 @@ PRD
 
 完整演示见：
 
-- [示例 PRD](examples/sample-prd.md)
-- [示例输出](examples/expected-testcases.md)
+- [雷达与 PIR 评测输入](evals/cases/radar-pir-alarm/prd.md)
+- [结构化嵌入式分析示例](examples/structured-analysis.json)
+- [通用用例字段和输出示例](examples/expected-testcases.md)
 
 ## 校验
 
@@ -98,8 +122,20 @@ python -m unittest discover -s tests -v
 单独校验一份生成好的用例：
 
 ```text
+python scripts/check_analysis.py path/to/analysis.md
 python scripts/check_testcases.py path/to/testcases.md
 ```
+
+`check_analysis.py` 会检查：
+
+- 每个 RTM 需求是否关联测试点和用例
+- RTM 是否引用了不存在的测试点或用例
+- 测试点清单和用例表是否存在未进入 RTM 的孤立项
+- 测试点 M/F/Q 类型与 RTM 是否一致
+- 用例需求来源是否与 RTM 中的需求 ID 对应
+- 自动计算需求覆盖率，并对不可判定预期结果给出警告
+
+使用 `--strict` 可将警告也视为失败，使用 `--json` 可输出机器可读结果。
 
 校验器会检查：
 
@@ -110,6 +146,45 @@ python scripts/check_testcases.py path/to/testcases.md
 - 核心字段是否为空
 
 它只验证结构与基础规则，不能替代对业务预期、测试数据有效性和覆盖质量的评审。
+
+## 结构化分析
+
+需要自动校验、拆分文件或接入测试平台时，可以先生成 `analysis.json`：
+
+```text
+python scripts/check_structured.py --strict analysis.json
+python scripts/render_analysis.py analysis.json --output analysis.md
+python scripts/check_analysis.py --strict analysis.md
+```
+
+JSON 支持需求、M/F/Q 测试点、测试用例、`ASM-*` 假设和 `Q-*` 待确认问题之间的双向追踪。数据契约及字段示例见 [结构化分析说明](references/analysis-json.md) 和 [JSON Schema](schemas/analysis.schema.json)，可运行示例见 [structured-analysis.json](examples/structured-analysis.json)。
+
+## PRD 可测性检查
+
+生成用例前，可以先检查 PRD 是否具备操作角色、触发条件、输入、规则、可观察结果、异常、边界和指标：
+
+```text
+python scripts/check_prd.py prd.md
+python scripts/check_prd.py prd.md --json
+```
+
+结果中的 `not_observed` 是启发式信号，不表示需求一定错误。需要业务确认的内容使用 `Q-*`，当前推进分析所采用的临时规则使用 `ASM-*`，并关联受影响的需求、测试点和用例。详细规则见 [PRD 可测性与假设管理](references/requirement-quality.md)。
+
+## Skill 评测
+
+仓库包含固件升级、电源/掉电恢复、雷达+PIR 采集报警、门锁 WiFi 模块和猫眼摄像头抓拍 5 个嵌入式评测案例。先校验评测数据：
+
+```text
+python scripts/check_evals.py
+```
+
+将生成结果按 `<case-id>.md` 放入结果目录后，可以执行启发式评分：
+
+```text
+python scripts/check_evals.py --submissions path/to/results
+```
+
+评分会检查交叉覆盖、用例数量范围和关键风险召回率。关键词召回只用于快速回归，最终仍需人工判断业务预期是否正确。详细说明见 [评测集文档](evals/README.md)。
 
 ## 发布到 GitHub
 

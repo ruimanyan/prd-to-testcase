@@ -1,0 +1,98 @@
+{
+  "id": "peephole-camera-capture",
+  "title": "智能猫眼摄像头抓拍",
+  "domain": "embedded",
+  "mode": "rigorous",
+  "prd": "prd.md",
+  "requirements": [
+    "REQ-CAM-001",
+    "REQ-CAM-002",
+    "REQ-CAM-003",
+    "REQ-CAM-004",
+    "REQ-CAM-005",
+    "REQ-CAM-006",
+    "REQ-CAM-007",
+    "REQ-CAM-008",
+    "REQ-CAM-009",
+    "REQ-CAM-010",
+    "NFR-CAM-001",
+    "NFR-CAM-002"
+  ],
+  "must_cover": [
+    {
+      "id": "capture-latency",
+      "requirement_ids": ["REQ-CAM-001"],
+      "all_terms": ["1.5 秒"],
+      "any_terms": ["300 ms", "PIR", "抓拍"]
+    },
+    {
+      "id": "burst-capture",
+      "requirement_ids": ["REQ-CAM-002"],
+      "all_terms": ["3 张"],
+      "any_terms": ["300 ms", "2304", "1296"]
+    },
+    {
+      "id": "infrared-switch",
+      "requirement_ids": ["REQ-CAM-003"],
+      "all_terms": ["5 lux"],
+      "any_terms": ["红外", "20 lux", "偏色"]
+    },
+    {
+      "id": "metadata-integrity",
+      "requirement_ids": ["REQ-CAM-004"],
+      "all_terms": ["SHA-256"],
+      "any_terms": ["时间戳", "帧序号", "重启"]
+    },
+    {
+      "id": "storage-rotation",
+      "requirement_ids": ["REQ-CAM-005"],
+      "all_terms": ["最旧"],
+      "any_terms": ["覆盖", "7 天", "700 个事件"]
+    },
+    {
+      "id": "offline-upload",
+      "requirement_ids": ["REQ-CAM-006"],
+      "all_terms": ["upload_id"],
+      "any_terms": ["离线", "补传", "重复"]
+    },
+    {
+      "id": "upload-retry",
+      "requirement_ids": ["REQ-CAM-007"],
+      "all_terms": ["3 次"],
+      "any_terms": ["重试", "同步失败", "本地"]
+    },
+    {
+      "id": "power-loss-file",
+      "requirement_ids": ["REQ-CAM-008"],
+      "all_terms": ["掉电"],
+      "any_terms": ["损坏", "不完整", "重启"]
+    },
+    {
+      "id": "privacy-mode",
+      "requirement_ids": ["REQ-CAM-009"],
+      "all_terms": ["隐私模式"],
+      "any_terms": ["红色", "本地确认", "上传"]
+    },
+    {
+      "id": "camera-tamper",
+      "requirement_ids": ["REQ-CAM-010"],
+      "all_terms": ["60 秒"],
+      "any_terms": ["遮挡", "写入失败", "告警"]
+    },
+    {
+      "id": "resource-soak",
+      "requirement_ids": ["NFR-CAM-001"],
+      "all_terms": ["500 次"],
+      "any_terms": ["80%", "内存", "句柄"]
+    },
+    {
+      "id": "capture-performance",
+      "requirement_ids": ["NFR-CAM-002"],
+      "all_terms": ["95 分位"],
+      "any_terms": ["2 秒", "2.5 秒", "低照度"]
+    }
+  ],
+  "min_cases": 12,
+  "max_cases": 30,
+  "min_recall": 0.95
+}
