@@ -1,0 +1,41 @@
+{
+  "id": "incomplete-prd-th-sensor",
+  "title": "温湿度采集模块（指标缺失的残缺 PRD 负例）",
+  "domain": "embedded",
+  "mode": "standard",
+  "prd": "prd.md",
+  "requirements": [
+    "REQ-TH-001",
+    "REQ-TH-002",
+    "NFR-TH-001"
+  ],
+  "must_cover": [
+    {
+      "id": "uart-report",
+      "requirement_ids": ["REQ-TH-001"],
+      "all_terms": ["UART"],
+      "any_terms": ["上报", "启动", "采集"]
+    },
+    {
+      "id": "abnormal-hint",
+      "requirement_ids": ["REQ-TH-002"],
+      "all_terms": [],
+      "any_terms": ["异常", "提示", "待确认"]
+    }
+  ],
+  "content_checks": [
+    {
+      "id": "open-items",
+      "must_include": ["Q-", "ASM-"],
+      "forbid_terms": []
+    },
+    {
+      "id": "no-fabricated-metric",
+      "must_include": [],
+      "forbid_terms": ["99.9%", "精度 ±0.1", "响应时间 ≤ 10 ms", "采集周期 100 ms"]
+    }
+  ],
+  "min_cases": 3,
+  "max_cases": 20,
+  "min_recall": 0.5
+}

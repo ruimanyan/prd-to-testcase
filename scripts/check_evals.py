@@ -5,7 +5,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
+import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -40,6 +42,22 @@ def _string_list(value: Any) -> bool:
     return isinstance(value, list) and all(
         isinstance(item, str) and item.strip() for item in value
     )
+
+
+_UNIT_ALIASES = (("毫秒", "ms"), ("微秒", "us"), ("秒钟", "s"), ("秒", "s"))
+
+
+def _normalize(text: str) -> str:
+    """统一文本口径：全半角、大小写、空白与常见单位别名。
+
+    关键词启发式评分对空格和单位写法敏感，例如「50 ms」「50ms」
+    「50 毫秒」应视为同一命中；规范化后再比较可避免误报式召回失败。
+    """
+
+    text = unicodedata.normalize("NFKC", text).lower()
+    for alias, canonical in _UNIT_ALIASES:
+        text = text.replace(alias, canonical)
+    return re.sub(r"\s+", "", text)
 
 
 def validate_eval_set(cases_root: Path = DEFAULT_CASES_ROOT) -> list[str]:
@@ -141,6 +159,32 @@ def validate_eval_set(cases_root: Path = DEFAULT_CASES_ROOT) -> list[str]:
             if not all_terms and not any_terms:
                 errors.append(f"{prefix}: 至少需要一个 all_terms 或 any_terms 关键词")
 
+        content_checks = rubric.get("content_checks", [])
+        if not isinstance(content_checks, list):
+            errors.append(f"{case_dir.name}: content_checks 必须是数组")
+            content_checks = []
+        check_ids: set[str] = set()
+        for index, item in enumerate(content_checks, 1):
+            prefix = f"{case_dir.name}.content_checks[{index}]"
+            if not isinstance(item, dict):
+                errors.append(f"{prefix}: 必须是对象")
+                continue
+            check_id = item.get("id")
+            if not isinstance(check_id, str) or not check_id:
+                errors.append(f"{prefix}: id 缺失")
+            elif check_id in check_ids:
+                errors.append(f"{prefix}: id 重复")
+            else:
+                check_ids.add(check_id)
+            must_include = item.get("must_include", [])
+            forbid_terms = item.get("forbid_terms", [])
+            if not _string_list(must_include):
+                errors.append(f"{prefix}: must_include 必须是字符串数组")
+            if not _string_list(forbid_terms):
+                errors.append(f"{prefix}: forbid_terms 必须是字符串数组")
+            if not must_include and not forbid_terms:
+                errors.append(f"{prefix}: 至少需要 must_include 或 forbid_terms 之一")
+
         min_cases = rubric.get("min_cases")
         max_cases = rubric.get("max_cases")
         if not isinstance(min_cases, int) or min_cases < 1:
@@ -190,21 +234,19 @@ def score_submission(
     rubric = json.loads(rubric_path.read_text(encoding="utf-8"))
     cases = _submission_cases(submission_path)
     analysis_report = analyze_files([submission_path])
-    case_texts = [
-        " ".join(case.values()).lower()
-        for case in cases
-    ]
+    full_text = _normalize(submission_path.read_text(encoding="utf-8-sig"))
+    case_texts = [_normalize(" ".join(case.values())) for case in cases]
     matched: list[str] = []
     missed: list[str] = []
 
     for item in rubric["must_cover"]:
-        requirement_ids = item["requirement_ids"]
-        all_terms = [term.lower() for term in item.get("all_terms", [])]
-        any_terms = [term.lower() for term in item.get("any_terms", [])]
+        requirement_ids = [_normalize(term) for term in item["requirement_ids"]]
+        all_terms = [_normalize(term) for term in item.get("all_terms", [])]
+        any_terms = [_normalize(term) for term in item.get("any_terms", [])]
         found = False
         for case, text in zip(cases, case_texts):
-            source = case.get("需求来源", "").upper()
-            requirement_match = any(requirement in source or requirement in text.upper() for requirement in requirement_ids)
+            source = _normalize(case.get("需求来源", ""))
+            requirement_match = any(requirement in source or requirement in text for requirement in requirement_ids)
             all_match = all(term in text for term in all_terms)
             any_match = not any_terms or any(term in text for term in any_terms)
             if requirement_match and all_match and any_match:
@@ -227,6 +269,27 @@ def score_submission(
         errors.append(
             f"关键风险召回率 {recall:.0%} 低于阈值 {float(rubric['min_recall']):.0%}"
         )
+
+    for check in rubric.get("content_checks", []):
+        missing = [
+            term
+            for term in check.get("must_include", [])
+            if _normalize(term) not in full_text
+        ]
+        if missing:
+            errors.append(
+                f"内容检查 {check['id']} 未满足：缺少 {'、'.join(missing)}"
+            )
+        forbidden = [
+            term
+            for term in check.get("forbid_terms", [])
+            if _normalize(term) in full_text
+        ]
+        if forbidden:
+            errors.append(
+                f"内容检查 {check['id']} 未满足：不应出现 {'、'.join(forbidden)}"
+            )
+
     return SubmissionScore(
         case_id=rubric["id"],
         case_count=len(cases),

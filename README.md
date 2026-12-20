@@ -88,6 +88,10 @@ PRD
 
 未设置 `CODEX_HOME` 时，Windows 通常使用 `C:\Users\<用户名>\.codex\skills\prd-to-testcase`。
 
+### WorkBuddy
+
+将整个目录放到用户级 `~/.workbuddy/skills/prd-to-testcase/`，或项目级 `<工作区>/.workbuddy/skills/prd-to-testcase/`，目录名保持 `prd-to-testcase`，入口文件为 `SKILL.md`。
+
 ## 使用
 
 提供 PRD 文件、粘贴需求正文，或给出明确的需求章节，然后提出任务。例如：
@@ -172,7 +176,7 @@ python scripts/check_prd.py prd.md --json
 
 ## Skill 评测
 
-仓库包含固件升级、电源/掉电恢复、雷达+PIR 采集报警、门锁 WiFi 模块和猫眼摄像头抓拍 5 个嵌入式评测案例。先校验评测数据：
+仓库包含固件升级、电源/掉电恢复、雷达+PIR 采集报警、门锁 WiFi 模块、猫眼摄像头抓拍 5 个嵌入式评测案例，以及指标缺失的残缺 PRD 负例（检验是否用 `Q-*` / `ASM-*` 管理开放项而非编造预期），共 6 个案例。关键词匹配前会做文本规范化（全半角、大小写、空白与单位别名）；`rubric.json` 可选的 `content_checks` 用于全文级行为断言。先校验评测数据：
 
 ```text
 python scripts/check_evals.py

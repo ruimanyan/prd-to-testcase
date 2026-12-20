@@ -1,6 +1,6 @@
 ---
 name: prd-to-testcase
-description: 面向嵌入式系统 PRD/需求文档生成可评审、可追踪、可执行的测试用例。以 MFQ-PPDCS 方法论执行测试分析与测试设计，重点分析固件、启动链、传感器、通信总线、RTOS 并发、定时、资源、电源复位、故障恢复和安全启动。当用户提供嵌入式 PRD、接口说明或验收标准并要求生成或评审测试用例时使用。
+description: 面向嵌入式系统 PRD/需求文档生成可评审、可追踪、可执行的测试用例。以 MFQ-PPDCS 方法论执行测试分析与测试设计，重点分析固件、启动链、传感器、通信总线、RTOS 并发、定时、资源、电源复位、故障恢复和安全启动。当用户提供嵌入式 PRD、接口说明或验收标准并要求生成或评审测试用例时使用。Use for embedded test analysis and test case generation from PRDs (MFQ-PPDCS, RTM, reviewable testcases).
 ---
 
 # 嵌入式 PRD 转测试用例（基于 MFQ-PPDCS 方法论）
@@ -44,16 +44,13 @@ description: 面向嵌入式系统 PRD/需求文档生成可评审、可追踪�
 
 > 建模阶段本身就是测试分析的过程：在建模时与设计意图对照即可发现大量潜在缺陷（预防 Bug 而非事后发现 Bug）。
 
-## 执行流程
+## 执行流程总览
 
-1. **确认输入边界与可测性**：识别 PRD 来源、版本、章节结构、需求编号和显式验收标准。若 PRD 已保存为 Markdown，运行 `python scripts/check_prd.py <文件>`；按 [PRD 可测性说明](references/requirement-quality.md) 检查角色、触发、输入、规则、结果、异常、边界和指标。
-2. **执行 KYM**：按 CIDTESTD 建立项目上下文；无法从输入获得的维度标为「待补充」，不要虚构。
-3. **建立 RTM**：先列出需求项，再关联 M/F/Q 测试点和最终用例。
-4. **提炼 M/F/Q 测试点**：分别覆盖单功能、功能交互和质量属性；同步标出风险与测试边界。
-5. **选择 PPDCS 模型**：为每个 M 类测试点说明建模方法及选择理由，再补充 F 类交互矩阵和 Q 类质量矩阵。
-6. **执行四步测试设计**：模型覆盖需求 → 基本用例覆盖模型 → 测试数据覆盖基本用例 → 经验拓展。
-7. **生成输出**：默认使用 [输出格式](references/output-format.md)；逐条用例采用 [测试用例模板](references/testcase-template.md) 的字段。需要自动校验、分文件交付或后续导出时，按 [结构化分析 JSON](references/analysis-json.md) 和 `schemas/analysis.schema.json` 先生成 JSON，再渲染 Markdown。
-8. **执行质量门禁**：对照 [质量检查清单](references/checklist.md) 和所选 [分析模式](references/analysis-modes.md) 自查；如已保存为 Markdown 文件，先运行 `python scripts/check_analysis.py <文件>` 检查 RTM、测试点和用例的双向引用与覆盖，再用 `python scripts/check_testcases.py <文件>` 检查用例表结构。`rigorous` 模式建议增加 `--strict`。
+完整流程按「先 TA 后 TD」推进，各阶段细节见下文对应章节，不要跳过：
+
+- **TA 测试分析**：确认输入边界与可测性 → KYM → 建立 RTM → 提炼 M/F/Q 测试点并完成 MFQ 建模（Step 1-4）
+- **TD 测试设计**：TCON 生成测试条件 → 四步测试设计（Step 5-6）
+- **输出与门禁**：生成测试用例 → 质量自查（含脚本校验）
 
 ## 输入处理
 
@@ -83,7 +80,7 @@ JSON 是事实来源；已经渲染出 Markdown 后，如要修改内容，应�
 
 ## PRD 可测性门禁
 
-在建立 RTM 前，对每条需求确认八项信息：操作角色、触发条件、输入数据、业务规则、可观察结果、失败/异常、边界/时间和可测指标。
+先识别 PRD 来源、版本、章节结构、需求编号和显式验收标准。PRD 已保存为 Markdown 时，运行 `python scripts/check_prd.py <文件>` 做启发式检查。在建立 RTM 前，对每条需求确认八项信息：操作角色、触发条件、输入数据、业务规则、可观察结果、失败/异常、边界/时间和可测指标。
 
 - 能从 PRD 其他明确章节推导的，记录推导依据。
 - 需要业务确认的，建立 `Q-001` 形式的问题。
@@ -186,7 +183,7 @@ JSON 是事实来源；已经渲染出 Markdown 后，如要修改内容，应�
 3. **测试数据覆盖基本用例**：用等价类划分、边界值补充具体数据，形成可执行用例
 4. **拓展测试（经验补充）**：基于错误推测、探索式测试，以及**反复**（稳定性）、**叠加**（多任务）、**大量**（并发压力）等方式补充特殊用例；可结合白盒技术（状态覆盖、分支覆盖、路径覆盖）
 
-## 第三步：输出测试用例
+## 第三阶段 · 输出测试用例
 
 默认输出 Markdown 表格，字段定义见 [测试用例模板](references/testcase-template.md)。每条用例必须包含：
 
@@ -196,9 +193,18 @@ JSON 是事实来源；已经渲染出 Markdown 后，如要修改内容，应�
 - 优先级（P0 冒烟 / P1 核心 / P2 一般 / P3 可选）
 - 前置条件、测试步骤（编号）、测试数据、预期结果（明确、可判定）
 
-## 第四步：质量自查
+## 第四阶段 · 质量自查
 
-对照 [质量检查清单](references/checklist.md) 逐项自查，在输出末尾附上：
+对照 [质量检查清单](references/checklist.md) 和所选 [分析模式](references/analysis-modes.md) 逐项自查。分析和用例已保存为 Markdown 文件时，先运行脚本校验再交付：
+
+```bash
+python scripts/check_analysis.py <分析文件>    # RTM、测试点和用例的双向引用与覆盖
+python scripts/check_testcases.py <用例文件>   # 用例表结构与基础规则
+```
+
+`rigorous` 模式建议增加 `--strict`。脚本只验证结构与引用，业务预期仍需人工复核。
+
+在输出末尾附上：
 - **测试点清单**（M/F/Q 各识别了多少，覆盖了哪些模块）
 - **覆盖率小结**（每个 PRD 需求点是否至少 1 条正例）
 - 因 PRD 信息不足而无法生成的用例，明确列出
